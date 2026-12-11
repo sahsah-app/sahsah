@@ -1,0 +1,40 @@
+# Sahsah cloud: Cloudflare Worker + SQLite Durable Object.
+# Fill in the placeholders below for YOUR OWN accounts (see README, steps 1-4).
+
+# Worker name -> your URL becomes https://<name>.<your-subdomain>.workers.dev
+name = "sahsah"
+
+# Optional. Leave commented out to deploy to the account you are logged into with `npx wrangler login`.
+# If your login has several Cloudflare accounts, uncomment and paste YOUR account ID
+# (Cloudflare dashboard -> Workers & Pages -> Account ID on the right).
+# account_id = "YOUR_CLOUDFLARE_ACCOUNT_ID"
+
+main = "src/index.ts"
+compatibility_date = "2026-07-01"
+workers_dev = true
+
+[durable_objects]
+bindings = [{ name = "HUB", class_name = "Hub" }]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]
+
+[vars]
+# Copy the EXACT redirect URLs shown on YOUR Alexa skill's "Account Linking" page, comma-separated
+# (usually three: pitangui.amazon.com, layla.amazon.com and alexa.amazon.co.jp, each ending in your
+# own link id). Never use a wildcard.
+OAUTH_REDIRECT_URIS = "https://pitangui.amazon.com/api/skill/link/YOUR_LINK_ID,https://layla.amazon.com/api/skill/link/YOUR_LINK_ID,https://alexa.amazon.co.jp/api/skill/link/YOUR_LINK_ID"
+
+# Alexa event gateway for your region:
+#   North America: https://api.amazonalexa.com/v3/events
+#   Europe/India:  https://api.eu.amazonalexa.com/v3/events
+#   Far East:      https://api.fe.amazonalexa.com/v3/events
+ALEXA_EVENT_URL = "https://api.amazonalexa.com/v3/events"
+
+# Needed only for the "Link with Amazon" button (app-to-app linking). It reuses the skill's
+# Alexa client (LWA_CLIENT_ID / LWA_CLIENT_SECRET secrets). Paste YOUR skill ID from the
+# Alexa Developer Console (it starts with amzn1.ask.skill.).
+ALEXA_SKILL_ID = "YOUR_ALEXA_SKILL_ID"
+# "development" while your skill is unpublished (the normal case for self-hosting).
+ALEXA_SKILL_STAGE = "development"

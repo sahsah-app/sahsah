@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sahsah</title>
+  <style>
+    :root {
+      --font-sans: 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, Tahoma, sans-serif;
+      --font-mono: 'Cascadia Code', 'Consolas', monospace;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+    }
+
+    [data-theme="dark"] {
+      --bg-base: #070b14;
+      --bg-glow-1: rgba(56, 189, 248, 0.14);
+      --bg-glow-2: rgba(99, 102, 241, 0.15);
+      --glass-surface: rgba(17, 24, 39, 0.62);
+      --glass-elevated: rgba(24, 34, 54, 0.78);
+      --glass-modal: rgba(13, 19, 33, 0.90);
+      --glass-border: rgba(255, 255, 255, 0.10);
+      --glass-highlight: rgba(255, 255, 255, 0.18);
+      --input-bg: rgba(9, 14, 26, 0.72);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-strong: linear-gradient(135deg, #38bdf8, #6366f1);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    [data-theme="light"] {
+      --bg-base: #eef3fb;
+      --bg-glow-1: rgba(56, 189, 248, 0.22);
+      --bg-glow-2: rgba(99, 102, 241, 0.16);
+      --glass-surface: rgba(255, 255, 255, 0.68);
+      --glass-elevated: rgba(255, 255, 255, 0.86);
+      --glass-modal: rgba(255, 255, 255, 0.94);
+      --glass-border: rgba(15, 23, 42, 0.09);
+      --glass-highlight: rgba(255, 255, 255, 0.92);
+      --input-bg: rgba(241, 245, 249, 0.9);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --accent-strong: linear-gradient(135deg, #0284c7, #4f46e5);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --shadow-card: 0 12px 30px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      overflow: hidden;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      width: 460px;
+      height: 460px;
+      border-radius: 50%;
+      filter: blur(95px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before { top: -150px; inset-inline-start: -110px; background: var(--bg-glow-1); }
+    body::after { bottom: -170px; inset-inline-end: -100px; background: var(--bg-glow-2); }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: var(--accent-strong);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.30);
+    }
+
+    .brand-meta h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .status-pill {
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background 0.25s var(--spring), box-shadow 0.25s var(--spring);
+    }
+    .dot.connected { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+    .dot.connecting { background: var(--warn); box-shadow: 0 0 10px var(--warn); }
+    .dot.disconnected { background: var(--danger); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+    .icon-btn, .btn {
+      border: 1px solid var(--glass-border);
+      background: var(--glass-surface);
+      color: var(--text-primary);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.2s var(--spring), background 0.2s var(--spring), border-color 0.2s var(--spring);
+    }
+    .icon-btn { height: 36px; padding: 0 11px; }
+    .btn { height: 36px; padding: 0 14px; }
+    .btn:disabled { opacity: 0.55; cursor: progress; }
+    .icon-btn:hover, .btn:hover { background: var(--glass-elevated); border-color: var(--glass-highlight); }
+    .icon-btn:active, .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--accent-strong);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.24);
+    }
+    .btn-primary:hover { background: var(--accent-strong); filter: brightness(1.07); }
+
+    .btn-soft-danger { color: var(--danger); background: var(--danger-soft); border-color: transparent; }
+    .btn-soft-danger:hover { background: rgba(248, 113, 113, 0.22); border-color: rgba(248, 113, 113, 0.35); }
+    .btn-soft-warn { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
+    .btn-soft-warn:hover { background: rgba(251, 191, 36, 0.22); border-color: rgba(251, 191, 36, 0.35); }
+    .btn-soft-ok { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+    .btn-soft-ok:hover { background: rgba(52, 211, 153, 0.22); border-color: rgba(52, 211, 153, 0.35); }
+
+    .tabs-wrap { display: flex; justify-content: center; flex-shrink: 0; }
+    .segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      width: 100%;
+      max-width: 480px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .tab-indicator {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      width: calc((100% - 8px) / 3);
+      border-radius: var(--radius-pill);
+      background: var(--glass-elevated);
+      border: 1px solid var(--glass-highlight);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+      transition: transform 0.36s var(--spring);
+      pointer-events: none;
+    }
+
+    .tab-btn {
+      position: relative;
+      z-index: 1;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: color 0.25s var(--spring);
+    }
+    .tab-btn.active { color: var(--text-primary); }
+
+    .viewport {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 2px 2px 10px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--glass-border) transparent;
+    }
+
+    .panel { display: none; animation: panelIn 0.28s var(--spring); }
+    .panel.active { display: block; }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+    .section-head h2 { font-size: 15px; font-weight: 700; }
+    .section-head p { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+
+    .glass-card {
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: var(--shadow-card);
+      padding: 18px;
+    }
+
+    .devices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 14px;
+    }
+
+    .device-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.25s var(--spring), border-color 0.25s var(--spring);
+    }
+    .device-card:hover { transform: translateY(-2px); border-color: var(--glass-highlight); }
+
+    .device-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .device-title-row { display: flex; align-items: center; gap: 11px; }
+    .device-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .device-name {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .chip.online { background: var(--ok-soft); color: var(--ok); }
+    .chip.sleeping { background: var(--warn-soft); color: var(--warn); }
+    .chip.offline { background: var(--danger-soft); color: var(--danger); }
+
+    .device-meta {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mono { font-family: var(--font-mono); font-size: 11.5px; direction: ltr; unicode-bidi: embed; }
+    .device-tools { display: flex; gap: 6px; }
+    .mini-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.2s var(--spring);
+    }
+    .mini-icon:hover { background: var(--glass-elevated); color: var(--text-primary); }
+    .mini-icon.del:hover { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+
+    .device-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--glass-border);
+    }
+    .device-actions .btn { height: 34px; font-size: 12.5px; padding: 0 10px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .empty-state p { color: var(--text-secondary); font-size: 13.5px; max-width: 380px; line-height: 1.6; }
+
+    .alexa-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .alexa-info { display: flex; align-items: center; gap: 13px; }
+    .alexa-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #1d4ed8);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+    }
+
+    .log-list { display: flex; flex-direction: column; gap: 8px; }
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+    }
+    .log-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .log-text { font-size: 13px; font-weight: 600; }
+    .log-sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+    .log-time { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; direction: ltr; }
+
+    .settings-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+    .input, .select {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--glass-border);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s var(--spring), box-shadow 0.2s var(--spring);
+      user-select: text;
+    }
+    .input:focus, .select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .toggle-title { font-size: 13.5px; font-weight: 600; }
+    .toggle-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-pill);
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      cursor: pointer;
+      transition: background 0.25s var(--spring);
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      top: 2px;
+      left: 2px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      transition: transform 0.25s var(--spring);
+    }
+    .switch input:checked + .slider { background: var(--accent); border-color: transparent; }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .settings-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--glass-modal);
+      border: 1px solid var(--glass-highlight);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-modal);
+      padding: 20px;
+      animation: modalPop 0.28s var(--spring);
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .modal-head h3 { font-size: 16px; font-weight: 700; }
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 80;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-modal);
+      border: 1px solid var(--glass-highlight);
+      box-shadow: var(--shadow-modal);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.28s var(--spring);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 640px) {
+      .devices-grid, .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+            <line x1="12" y1="2" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <h1>Sahsah</h1>
+          <div class="status-pill">
+            <span id="connDot" class="dot disconnected"></span>
+            <span id="connLabel"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="langBtn" class="icon-btn" type="button" title="Language">EN</button>
+        <button id="themeBtn" class="icon-btn" type="button" title="Theme" aria-label="Theme"></button>
+      </div>
+    </header>
+
+    <nav class="tabs-wrap" aria-label="Primary">
+      <div class="segmented" role="tablist">
+        <div id="tabIndicator" class="tab-indicator"></div>
+        <button class="tab-btn active" data-tab="devices" data-idx="0" role="tab" aria-selected="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span data-i18n="tab_devices"></span>
+        </button>
+        <button class="tab-btn" data-tab="alexa" data-idx="1" role="tab" aria-selected="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          <span data-i18n="tab_alexa"></span>
+        </button>
+        <button class="tab-btn" data-tab="settings" data-idx="2" role="tab" aria-selected="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span data-i18n="tab_settings"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main class="viewport">
+      <section id="panel-devices" class="panel active">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="devices_title"></h2>
+            <p data-i18n="devices_sub"></p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="linkAmazonBtn" class="btn" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+              <span data-i18n="link_amazon"></span>
+            </button>
+            <button id="addDeviceBtn" class="btn btn-primary" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span data-i18n="add_device"></span>
+            </button>
+          </div>
+        </div>
+        <div id="devicesContainer"></div>
+      </section>
+
+      <section id="panel-alexa" class="panel">
+        <div class="glass-card alexa-banner">
+          <div class="alexa-info">
+            <div class="alexa-ring" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 18a6 6 0 1 0-6-6"/></svg>
+            </div>
+            <div>
+              <h2 id="alexaStateTitle" style="font-size:15px;"></h2>
+              <p id="alexaStateSub" style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;"></p>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="testConnBtn" class="btn btn-primary" type="button" data-i18n="test_conn"></button>
+            <button id="clearLogBtn" class="btn" type="button" data-i18n="clear_log"></button>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-head" style="margin-bottom:12px;">
+            <h2 data-i18n="activity_title"></h2>
+          </div>
+          <div id="activityList" class="log-list"></div>
+        </div>
+      </section>
+
+      <section id="panel-settings" class="panel">
+        <div class="settings-grid">
+          <div class="glass-card">
+            <div class="section-head">
+              <div>
+                <h2 data-i18n="cloud_settings"></h2>
+                <p data-i18n="cloud_settings_sub"></p>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="workerUrl" data-i18n="worker_url"></label>
+                <input id="workerUrl" class="input mono" type="url" placeholder="https://sahsah.your-subdomain.workers.dev" />
+              </div>
+              <div class="field full">
+                <label for="apiSecret" data-i18n="api_secret"></label>
+                <input id="apiSecret" class="input mono" type="password" placeholder="••••••••••••••" />
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="section-head" style="margin-bottom:4px;">
+              <h2 data-i18n="windows_prefs"></h2>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-title" data-i18n="autostart_title"></div>
+                <div class="toggle-desc" data-i18n="autostart_desc"></div>
+              </div>
+              <label class="switch"><input id="autostartToggle" type="checkbox" /><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-title" data-i18n="tray_title"></div>
+                <div class="toggle-desc" data-i18n="tray_desc"></div>
+              </div>
+              <label class="switch"><input id="trayToggle" type="checkbox" /><span class="slider"></span></label>
+            </div>
+
+            <div class="settings-footer">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="exportBtn" class="btn" type="button" data-i18n="export_json"></button>
+                <button id="importBtn" class="btn" type="button" data-i18n="import_json"></button>
+                <input id="importFile" type="file" accept="application/json" style="display:none;" />
+              </div>
+              <button id="saveSettingsBtn" class="btn btn-primary" type="button" data-i18n="save_settings"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="deviceModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle"></h3>
+        <button id="closeModalBtn" class="mini-icon" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <form id="deviceForm" class="form-grid">
+        <input type="hidden" id="devId" />
+        <div class="field full" style="display:flex;flex-direction:row;justify-content:flex-end;">
+          <button id="detectPcBtn" class="btn" type="button" style="height:32px;font-size:12px;" data-i18n="detect_this_pc"></button>
+        </div>
+
+        <div class="field">
+          <label for="devName" data-i18n="dev_name"></label>
+          <input id="devName" class="input" required />
+        </div>
+        <div class="field">
+          <label for="devAlexaName" data-i18n="dev_alexa_name"></label>
+          <input id="devAlexaName" class="input" required />
+        </div>
+        <div class="field">
+          <label for="devMac" data-i18n="dev_mac"></label>
+          <input id="devMac" class="input mono" placeholder="AA:BB:CC:DD:EE:FF" pattern="^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$" required />
+        </div>
+        <div class="field">
+          <label for="devConnType" data-i18n="dev_conn"></label>
+          <select id="devConnType" class="select">
+            <option value="ethernet" data-i18n="conn_ethernet"></option>
+            <option value="wifi" data-i18n="conn_wifi"></option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <div class="toggle-row" style="padding:6px 0 0;border:none;">
+            <div>
+              <div class="toggle-title" style="font-size:13px;" data-i18n="dev_this_pc"></div>
+            </div>
+            <label class="switch"><input id="devIsThisPc" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row" style="padding:8px 0 0;border:none;">
+            <div>
+              <div class="toggle-title" style="font-size:13px;" data-i18n="dev_sleep_ep"></div>
+              <div class="toggle-desc" data-i18n="dev_sleep_ep_desc"></div>
+            </div>
+            <label class="switch"><input id="devSleepEp" type="checkbox" checked /><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <div class="modal-actions full" style="grid-column:1 / -1;">
+          <button id="cancelModalBtn" class="btn" type="button" data-i18n="cancel"></button>
+          <button class="btn btn-primary" type="submit" data-i18n="save"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="deleteModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-head">
+        <h3 data-i18n="delete_title"></h3>
+        <button id="closeDelBtn" class="mini-icon" type="button">✕</button>
+      </div>
+      <p id="deleteMsg" style="font-size:13.5px;color:var(--text-secondary);line-height:1.6;"></p>
+      <div class="modal-actions">
+        <button id="cancelDelBtn" class="btn" type="button" data-i18n="cancel"></button>
+        <button id="confirmDelBtn" class="btn btn-soft-danger" type="button" data-i18n="delete"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const I18N = {
+      ar: {
+        tab_devices: "الأجهزة",
+        tab_alexa: "أليكسا والسجل",
+        tab_settings: "الإعدادات",
+        conn_connected: "متصل بالسحابة وأليكسا",
+        conn_connecting: "جارٍ الاتصال بالسحابة...",
+        conn_disconnected: "غير متصل بالسحابة",
+        devices_title: "أجهزة البيت المسجّلة",
+        devices_sub: "تظهر تلقائياً في أليكسا باللغتين العربية والإنجليزية عبر Smart Home Skill",
+        add_device: "إضافة جهاز",
+        link_amazon: "ربط Amazon",
+        toast_link_wait: "كمّل في المتصفح ودوس Allow",
+        toast_link_ok: "تم الربط مع Amazon وأليكسا",
+        toast_link_fail: "الربط ما كملش",
+        empty_devices: "مفيش أجهزة مسجّلة لسه. أضف جهازك الحالي عشان يظهر في أليكسا فوراً.",
+        this_pc: "هذا الجهاز",
+        online: "متصل",
+        sleeping: "سليب",
+        offline: "مطفي",
+        conn_ethernet: "كابل (Wake-on-LAN)",
+        conn_wifi: "واي فاي",
+        wake: "تشغيل",
+        sleep: "سليب",
+        shutdown: "إغلاق",
+        alexa_ready: "الربط مع أليكسا نشط",
+        alexa_offline: "الربط غير مكتمل — راجع إعدادات Cloudflare",
+        alexa_hint: "جرّب: «أليكسا، افتحي الكمبيوتر» أو «أليكسا، اقفلي الكمبيوتر»",
+        test_conn: "اختبار الاتصال",
+        clear_log: "مسح السجل",
+        activity_title: "سجل الأوامر الأخيرة",
+        empty_log: "لا توجد أوامر مسجّلة حتى الآن.",
+        cloud_settings: "إعدادات الربط السحابي (Cloudflare)",
+        cloud_settings_sub: "تُستخدم لربط أجهزتك بحساب أليكسا بشكل خاص ومجاني 24/7",
+        worker_url: "رابط Cloudflare Worker",
+        api_secret: "كلمة سر الربط (API Secret)",
+        windows_prefs: "تفضيلات ويندوز والنسخ الاحتياطي",
+        autostart_title: "التشغيل التلقائي مع ويندوز",
+        autostart_desc: "يبدأ البرنامج تلقائياً في الخلفية عند تشغيل الكمبيوتر",
+        tray_title: "التصغير لشريط المهام (System Tray)",
+        tray_desc: "إبقاء البرنامج شغالاً بجانب الساعة عند إغلاق النافذة",
+        export_json: "تصدير الإعدادات (JSON)",
+        import_json: "استيراد إعدادات",
+        save_settings: "حفظ الإعدادات",
+        modal_add: "إضافة جهاز ويندوز",
+        modal_edit: "تعديل بيانات الجهاز",
+        detect_this_pc: "اكتشاف هذا الجهاز تلقائياً",
+        dev_name: "اسم الجهاز",
+        dev_alexa_name: "الاسم في أليكسا",
+        dev_mac: "عنوان الشبكة (MAC)",
+        dev_conn: "نوع الاتصال",
+        dev_this_pc: "تعيين كـ (هذا الجهاز)",
+        dev_sleep_ep: "تفعيل أمر Sleep منفصل في أليكسا",
+        dev_sleep_ep_desc: "يُنشئ جهاز فرعي لوضع النوم بجانب الفتح والإغلاق التام",
+        cancel: "إلغاء",
+        save: "حفظ",
+        delete_title: "حذف الجهاز",
+        delete_confirm: "هل أنت متأكد من حذف هذا الجهاز من القائمة ومن أليكسا؟",
+        delete: "حذف",
+        toast_saved: "تم الحفظ بنجاح",
+        toast_detected: "تم اكتشاف بيانات هذا الجهاز",
+        toast_exported: "تم تصدير ملف النسخة الاحتياطية",
+        toast_imported: "تم استيراد الإعدادات بنجاح",
+        toast_conn_ok: "الاتصال سليم",
+        toast_conn_fail: "فشل الاتصال بالسحابة",
+        toast_action_sent: "تم إرسال الأمر"
+      },
+      en: {
+        tab_devices: "Devices",
+        tab_alexa: "Alexa & Log",
+        tab_settings: "Settings",
+        conn_connected: "Connected to Cloud & Alexa",
+        conn_connecting: "Connecting to Cloud...",
+        conn_disconnected: "Disconnected",
+        devices_title: "Registered Home PCs",
+        devices_sub: "Discovered automatically in Alexa (Arabic & English) via Smart Home Skill",
+        add_device: "Add Device",
+        link_amazon: "Link with Amazon",
+        toast_link_wait: "Finish in your browser and press Allow",
+        toast_link_ok: "Linked with Amazon and Alexa",
+        toast_link_fail: "Linking did not complete",
+        empty_devices: "No PCs registered yet. Add this PC to make it discoverable in Alexa.",
+        this_pc: "This PC",
+        online: "Online",
+        sleeping: "Sleeping",
+        offline: "Offline",
+        conn_ethernet: "Ethernet (Wake-on-LAN)",
+        conn_wifi: "Wi-Fi",
+        wake: "Wake",
+        sleep: "Sleep",
+        shutdown: "Shut Down",
+        alexa_ready: "Alexa Bridge Active",
+        alexa_offline: "Bridge Not Connected — Check Cloudflare Settings",
+        alexa_hint: 'Try: "Alexa, turn on PC" or "Alexa, turn off PC"',
+        test_conn: "Test Connection",
+        clear_log: "Clear Log",
+        activity_title: "Recent Command Activity",
+        empty_log: "No commands recorded yet.",
+        cloud_settings: "Cloud Bridge (Cloudflare Worker)",
+        cloud_settings_sub: "Connects your home PCs to your personal Alexa Skill 24/7",
+        worker_url: "Cloudflare Worker URL",
+        api_secret: "Pairing API Secret",
+        windows_prefs: "Windows & Backup Preferences",
+        autostart_title: "Launch at Windows Startup",
+        autostart_desc: "Start automatically in the background when Windows boots",
+        tray_title: "Minimize to System Tray",
+        tray_desc: "Keep running quietly in the taskbar tray when closing the window",
+        export_json: "Export Backup (JSON)",
+        import_json: "Import Backup",
+        save_settings: "Save Settings",
+        modal_add: "Add Windows PC",
+        modal_edit: "Edit Device",
+        detect_this_pc: "Auto-Detect This PC",
+        dev_name: "Device Name",
+        dev_alexa_name: "Alexa Name",
+        dev_mac: "MAC Address",
+        dev_conn: "Connection Type",
+        dev_this_pc: "Mark as This PC",
+        dev_sleep_ep: "Expose Separate Sleep Endpoint in Alexa",
+        dev_sleep_ep_desc: "Adds a dedicated Sleep switch alongside Turn On / Turn Off",
+        cancel: "Cancel",
+        save: "Save",
+        delete_title: "Remove Device",
+        delete_confirm: "Are you sure you want to remove this PC from Sahsah and Alexa?",
+        delete: "Remove",
+        toast_saved: "Saved successfully",
+        toast_detected: "Local PC details detected",
+        toast_exported: "Backup JSON exported",
+        toast_imported: "Backup imported successfully",
+        toast_conn_ok: "Cloud connection healthy",
+        toast_conn_fail: "Cloud connection failed",
+        toast_action_sent: "Command dispatched"
+      }
+    };
+
+    const STORAGE_KEY = "sahsah_state_v1";
+    const tauriInvoke = () => window.__TAURI__?.core?.invoke;
+    const tauriListen = () => window.__TAURI__?.event?.listen;
+
+    const defaultState = () => ({
+      settings: {
+        worker_url: "",
+        api_secret: "",
+        autostart: true,
+        close_to_tray: true,
+        lang: "ar",
+        theme: "dark"
+      },
+      connection: { status: "disconnected", latency_ms: null, last_sync: null, error: null },
+      devices: [],
+      activity: []
+    });
+
+    function loadLocalFallback() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveLocalFallback(s) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+      return s;
+    }
+
+    const BridgeAPI = {
+      async getState() {
+        if (tauriInvoke()) return await tauriInvoke()("get_state");
+        return loadLocalFallback();
+      },
+      async detectLocalPc() {
+        if (tauriInvoke()) return await tauriInvoke()("detect_local_pc");
+        return { hostname: "DESKTOP-MAIN", mac_address: "00:11:22:33:44:55", connection_type: "ethernet" };
+      },
+      async upsertDevice(device) {
+        if (tauriInvoke()) return await tauriInvoke()("upsert_device", { device });
+        const s = loadLocalFallback();
+        const idx = s.devices.findIndex(d => d.id === device.id);
+        if (device.is_this_pc) s.devices.forEach(d => d.is_this_pc = false);
+        if (idx >= 0) s.devices[idx] = device; else s.devices.push(device);
+        return saveLocalFallback(s);
+      },
+      async deleteDevice(deviceId) {
+        if (tauriInvoke()) return await tauriInvoke()("delete_device", { deviceId });
+        const s = loadLocalFallback();
+        s.devices = s.devices.filter(d => d.id !== deviceId);
+        return saveLocalFallback(s);
+      },
+      async executePowerAction(deviceId, action) {
+        if (tauriInvoke()) return await tauriInvoke()("execute_power_action", { deviceId, action });
+        const s = loadLocalFallback();
+        const dev = s.devices.find(d => d.id === deviceId);
+        if (dev) {
+          dev.status = action === "wake" ? "online" : action === "sleep" ? "sleeping" : "offline";
+          s.activity.unshift({
+            id: crypto.randomUUID(),
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+            device_name: dev.name,
+            action: action === "wake" ? "turn_on" : action === "shutdown" ? "turn_off" : "sleep",
+            source: "local",
+            success: true,
+            message: `${action.toUpperCase()} -> ${dev.name}`
+          });
+        }
+        return saveLocalFallback(s);
+      },
+      async saveSettings(settings) {
+        if (tauriInvoke()) return await tauriInvoke()("save_settings", { settings });
+        const s = loadLocalFallback();
+        s.settings = { ...s.settings, ...settings };
+        s.connection.status = s.settings.worker_url && s.settings.api_secret ? "connected" : "disconnected";
+        return saveLocalFallback(s);
+      },
+      async linkAmazon() {
+        if (tauriInvoke()) return await tauriInvoke()("link_amazon");
+        throw new Error("Available in the desktop app only");
+      },
+      async testCloudConnection() {
+        if (tauriInvoke()) return await tauriInvoke()("test_cloud_connection");
+        const s = loadLocalFallback();
+        const ok = Boolean(s.settings.worker_url && s.settings.api_secret);
+        return { ok, latency_ms: ok ? 38 : 0, message: ok ? "OK (38 ms)" : "Missing Worker URL or API Secret" };
+      },
+      async clearActivityLog() {
+        if (tauriInvoke()) return await tauriInvoke()("clear_activity_log");
+        const s = loadLocalFallback();
+        s.activity = [];
+        return saveLocalFallback(s);
+      },
+      async exportConfigJson() {
+        if (tauriInvoke()) return await tauriInvoke()("export_config_json");
+        return JSON.stringify(loadLocalFallback(), null, 2);
+      },
+      async importConfigJson(jsonStr) {
+        if (tauriInvoke()) return await tauriInvoke()("import_config_json", { jsonStr });
+        return saveLocalFallback({ ...defaultState(), ...JSON.parse(jsonStr) });
+      }
+    };
+
+    let state = defaultState();
+    let activeTabIndex = 0;
+    let pendingDeleteId = null;
+    let toastTimer = null;
+
+    const $ = id => document.getElementById(id);
+    const t = key => (I18N[state.settings.lang] || I18N.ar)[key] || key;
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function updateTabIndicator() {
+      const isRtl = document.documentElement.dir === "rtl";
+      const offset = isRtl ? -activeTabIndex * 100 : activeTabIndex * 100;
+      $("tabIndicator").style.transform = `translateX(${offset}%)`;
+    }
+
+    function applyLocaleAndTheme() {
+      const lang = state.settings.lang === "en" ? "en" : "ar";
+      const theme = state.settings.theme === "light" ? "light" : "dark";
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.documentElement.dataset.theme = theme;
+      $("langBtn").textContent = lang === "ar" ? "EN" : "عربي";
+      $("themeBtn").innerHTML = theme === "dark"
+        ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`
+        : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+      document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+      updateTabIndicator();
+    }
+
+    function escapeHtml(str = "") {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function render() {
+      applyLocaleAndTheme();
+
+      const c = state.connection.status || "disconnected";
+      $("connDot").className = `dot ${c}`;
+      $("connLabel").textContent = t(`conn_${c}`) + (state.connection.latency_ms ? ` · ${state.connection.latency_ms}ms` : "");
+      $("alexaStateTitle").textContent = c === "connected" ? t("alexa_ready") : t("alexa_offline");
+      $("alexaStateSub").textContent = state.connection.error || t("alexa_hint");
+
+      const container = $("devicesContainer");
+      if (!state.devices.length) {
+        container.innerHTML = `
+          <div class="glass-card empty-state">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <p>${escapeHtml(t("empty_devices"))}</p>
+          </div>`;
+      } else {
+        container.innerHTML = `<div class="devices-grid">${state.devices.map(d => `
+          <article class="glass-card device-card">
+            <div class="device-top">
+              <div class="device-title-row">
+                <div class="device-avatar">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                </div>
+                <div>
+                  <div class="device-name">
+                    <span>${escapeHtml(d.name)}</span>
+                    ${d.is_this_pc ? `<span class="chip">${escapeHtml(t("this_pc"))}</span>` : ""}
+                    <span class="chip ${escapeHtml(d.status || "offline")}">${escapeHtml(t(d.status || "offline"))}</span>
+                  </div>
+                  <div class="device-meta">
+                    <span>Alexa: <strong>${escapeHtml(d.alexa_name || d.name)}</strong></span>
+                    <span class="mono">${escapeHtml(d.mac_address)}</span>
+                    <span>${escapeHtml(d.connection_type === "wifi" ? t("conn_wifi") : t("conn_ethernet"))}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="device-tools">
+                <button class="mini-icon" data-edit="${escapeHtml(d.id)}" title="Edit">✎</button>
+                <button class="mini-icon del" data-del="${escapeHtml(d.id)}" title="Delete">✕</button>
+              </div>
+            </div>
+            <div class="device-actions">
+              <button class="btn btn-soft-ok" data-act="wake" data-id="${escapeHtml(d.id)}">${escapeHtml(t("wake"))}</button>
+              <button class="btn btn-soft-warn" data-act="sleep" data-id="${escapeHtml(d.id)}">${escapeHtml(t("sleep"))}</button>
+              <button class="btn btn-soft-danger" data-act="shutdown" data-id="${escapeHtml(d.id)}">${escapeHtml(t("shutdown"))}</button>
+            </div>
+          </article>
+        `).join("")}</div>`;
+      }
+
+      const logEl = $("activityList");
+      if (!state.activity.length) {
+        logEl.innerHTML = `<p style="font-size:13px;color:var(--text-secondary);text-align:center;padding:24px 0;">${escapeHtml(t("empty_log"))}</p>`;
+      } else {
+        logEl.innerHTML = state.activity.slice(0, 30).map(item => `
+          <div class="log-item">
+            <div class="log-main">
+              <span class="dot ${item.success ? "connected" : "disconnected"}"></span>
+              <div>
+                <div class="log-text">${escapeHtml(item.device_name)} — ${escapeHtml(item.message)}</div>
+                <div class="log-sub">${escapeHtml(String(item.source).toUpperCase())} · ${escapeHtml(item.action)}</div>
+              </div>
+            </div>
+            <span class="log-time">${escapeHtml(item.timestamp)}</span>
+          </div>
+        `).join("");
+      }
+
+      $("workerUrl").value = state.settings.worker_url || "";
+      $("apiSecret").value = state.settings.api_secret || "";
+      $("autostartToggle").checked = Boolean(state.settings.autostart);
+      $("trayToggle").checked = Boolean(state.settings.close_to_tray);
+    }
+
+    function openDeviceModal(device = null) {
+      $("modalTitle").textContent = device ? t("modal_edit") : t("modal_add");
+      $("devId").value = device ? device.id : "";
+      $("devName").value = device ? device.name : "";
+      $("devAlexaName").value = device ? device.alexa_name : "";
+      $("devMac").value = device ? device.mac_address : "";
+      $("devConnType").value = device ? device.connection_type : "ethernet";
+      $("devIsThisPc").checked = device ? Boolean(device.is_this_pc) : state.devices.length === 0;
+      $("devSleepEp").checked = device ? Boolean(device.sleep_endpoint_enabled) : true;
+      $("deviceModalBackdrop").classList.add("open");
+    }
+
+    function closeDeviceModal() { $("deviceModalBackdrop").classList.remove("open"); }
+    function closeDeleteModal() { $("deleteModalBackdrop").classList.remove("open"); pendingDeleteId = null; }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTabIndex = Number(btn.dataset.idx);
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.toggle("active", b === btn);
+          b.setAttribute("aria-selected", b === btn ? "true" : "false");
+        });
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        $(`panel-${btn.dataset.tab}`).classList.add("active");
+        updateTabIndicator();
+      });
+    });
+
+    $("langBtn").addEventListener("click", async () => {
+      const lang = state.settings.lang === "ar" ? "en" : "ar";
+      state = await BridgeAPI.saveSettings({ ...state.settings, lang });
+      render();
+    });
+
+    $("themeBtn").addEventListener("click", async () => {
+      const theme = state.settings.theme === "dark" ? "light" : "dark";
+      state = await BridgeAPI.saveSettings({ ...state.settings, theme });
+      render();
+    });
+
+    $("addDeviceBtn").addEventListener("click", () => openDeviceModal(null));
+
+    $("linkAmazonBtn").addEventListener("click", async () => {
+      const btn = $("linkAmazonBtn");
+      if (btn.disabled) return;
+      btn.disabled = true;
+      showToast(t("toast_link_wait"));
+      try {
+        state = await BridgeAPI.linkAmazon();
+        render();
+        showToast(t("toast_link_ok"));
+      } catch (e) {
+        showToast(`${t("toast_link_fail")}: ${e?.message || e}`);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    $("closeModalBtn").addEventListener("click", closeDeviceModal);
+    $("cancelModalBtn").addEventListener("click", closeDeviceModal);
+    $("deviceModalBackdrop").addEventListener("click", e => { if (e.target === $("deviceModalBackdrop")) closeDeviceModal(); });
+
+    $("detectPcBtn").addEventListener("click", async () => {
+      const info = await BridgeAPI.detectLocalPc();
+      $("devName").value = info.hostname || "My PC";
+      if (!$("devAlexaName").value) $("devAlexaName").value = "PC";
+      $("devMac").value = info.mac_address || "";
+      $("devConnType").value = info.connection_type || "ethernet";
+      $("devIsThisPc").checked = true;
+      showToast(t("toast_detected"));
+    });
+
+    $("deviceForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const existing = state.devices.find(d => d.id === $("devId").value);
+      const device = {
+        id: $("devId").value || crypto.randomUUID(),
+        name: $("devName").value.trim(),
+        alexa_name: $("devAlexaName").value.trim(),
+        mac_address: $("devMac").value.trim().toUpperCase().replace(/-/g, ":"),
+        connection_type: $("devConnType").value,
+        is_this_pc: $("devIsThisPc").checked,
+        status: existing ? existing.status : ($("devIsThisPc").checked ? "online" : "offline"),
+        sleep_endpoint_enabled: $("devSleepEp").checked,
+        last_seen: new Date().toISOString()
+      };
+      state = await BridgeAPI.upsertDevice(device);
+      closeDeviceModal();
+      render();
+      showToast(t("toast_saved"));
+    });
+
+    $("devicesContainer").addEventListener("click", async e => {
+      const editBtn = e.target.closest("[data-edit]");
+      if (editBtn) {
+        const dev = state.devices.find(d => d.id === editBtn.dataset.edit);
+        if (dev) openDeviceModal(dev);
+        return;
+      }
+      const delBtn = e.target.closest("[data-del]");
+      if (delBtn) {
+        pendingDeleteId = delBtn.dataset.del;
+        $("deleteMsg").textContent = t("delete_confirm");
+        $("deleteModalBackdrop").classList.add("open");
+        return;
+      }
+      const actBtn = e.target.closest("[data-act]");
+      if (actBtn) {
+        state = await BridgeAPI.executePowerAction(actBtn.dataset.id, actBtn.dataset.act);
+        render();
+        showToast(t("toast_action_sent"));
+      }
+    });
+
+    $("closeDelBtn").addEventListener("click", closeDeleteModal);
+    $("cancelDelBtn").addEventListener("click", closeDeleteModal);
+    $("confirmDelBtn").addEventListener("click", async () => {
+      if (!pendingDeleteId) return;
+      state = await BridgeAPI.deleteDevice(pendingDeleteId);
+      closeDeleteModal();
+      render();
+      showToast(t("toast_saved"));
+    });
+
+    $("saveSettingsBtn").addEventListener("click", async () => {
+      state = await BridgeAPI.saveSettings({
+        ...state.settings,
+        worker_url: $("workerUrl").value.trim().replace(/\/+$/, ""),
+        api_secret: $("apiSecret").value.trim(),
+        autostart: $("autostartToggle").checked,
+        close_to_tray: $("trayToggle").checked
+      });
+      render();
+      showToast(t("toast_saved"));
+    });
+
+    $("testConnBtn").addEventListener("click", async () => {
+      const res = await BridgeAPI.testCloudConnection();
+      showToast(res.ok ? `${t("toast_conn_ok")} (${res.latency_ms}ms)` : `${t("toast_conn_fail")}: ${res.message}`);
+      state = await BridgeAPI.getState();
+      render();
+    });
+
+    $("clearLogBtn").addEventListener("click", async () => {
+      state = await BridgeAPI.clearActivityLog();
+      render();
+    });
+
+    $("exportBtn").addEventListener("click", async () => {
+      const json = await BridgeAPI.exportConfigJson();
+      const blob = new Blob([json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sahsah-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(t("toast_exported"));
+    });
+
+    $("importBtn").addEventListener("click", () => $("importFile").click());
+    $("importFile").addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      state = await BridgeAPI.importConfigJson(text);
+      render();
+      showToast(t("toast_imported"));
+      e.target.value = "";
+    });
+
+    (async () => {
+      state = await BridgeAPI.getState();
+      render();
+      if (tauriListen()) {
+        await tauriListen()("bridge://state_updated", event => {
+          if (event?.payload) {
+            state = event.payload;
+            render();
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

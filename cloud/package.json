@@ -1,0 +1,9 @@
+{
+  "name": "sahsah-cloud",
+  "version": "2.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy", "check": "tsc --noEmit", "test": "node test/verify.mjs" },
+  "devDependencies": { "@cloudflare/workers-types": "^5.20261127.1", "typescript": "^5.9.3", "wrangler": "^4.169.1", "miniflare": "^4.0.0", "esbuild": "^0.25.0" }
+}

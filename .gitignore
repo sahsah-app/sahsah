@@ -1,0 +1,11 @@
+target/
+node_modules/
+.wrangler/
+dist/
+desktop/gen/
+.env
+.dev.vars
+*.log
+*.png
+*.tmp
+!desktop/icons/*.png
