@@ -14,6 +14,8 @@ No inbound port, tunnel or local web server is needed. There is **no shared host
 
 > **Safety:** the app can really shut down or sleep your PC when Alexa asks. Test with care, save your work first, and keep your pairing passphrase private.
 
+**[⬇ Download the Windows installer](https://github.com/sahsah-app/sahsah/releases/latest)** — no need to build the app yourself. You still set up your own Cloudflare, Alexa and AWS parts below.
+
 ---
 
 ## What you need
@@ -23,7 +25,7 @@ No inbound port, tunnel or local web server is needed. There is **no shared host
 - A free [Cloudflare](https://dash.cloudflare.com/sign-up) account.
 - A free [Amazon Developer](https://developer.amazon.com/) account, signed in with the **same Amazon account your Echo uses**.
 - A free [AWS](https://aws.amazon.com/free/) account (for the tiny Lambda).
-- To build the app: the Rust MSVC toolchain, Visual Studio C++ Build Tools with the Windows SDK, and the WebView2 Runtime (already present on current Windows).
+- Only if you build the app yourself: the Rust MSVC toolchain, Visual Studio C++ Build Tools with the Windows SDK, and the WebView2 Runtime (already present on current Windows).
 
 You will create a few secret values along the way. Generate long random strings (for example with a password manager) and keep them in a password manager. **Never commit them**; `.env` and `.dev.vars` are already in `.gitignore`.
 
@@ -147,7 +149,11 @@ In the Alexa mobile app: **More → Skills & Games → Your Skills → Dev → S
 
 ---
 
-## 5. Build and install the Windows app
+## 5. Install the Windows app
+
+**Easiest:** download the setup `.exe` (or `.msi`) from the [latest release](https://github.com/sahsah-app/sahsah/releases/latest) and run it. The installers are built by GitHub Actions from this repository ([workflow](.github/workflows/release.yml)) and are **not code-signed**, so Windows SmartScreen may warn (**More info → Run anyway**). `SHA256SUMS.txt` in the release lists their checksums.
+
+**Or build it yourself:**
 
 ```powershell
 Set-Location .\desktop

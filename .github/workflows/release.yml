@@ -1,0 +1,74 @@
+name: Build Windows installer
+
+# Push a tag like v2.1.0 to build the installers and publish them on the Releases page.
+# "Run workflow" (manual) builds and tests only; nothing is published.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Test the cloud Worker
+        working-directory: cloud
+        run: |
+          npm ci
+          npm run check
+          npm test
+
+      - name: Test the desktop app
+        working-directory: desktop
+        run: cargo test --locked
+
+      - name: Build the installers
+        working-directory: desktop
+        run: npx --yes @tauri-apps/cli@2.13.0 build -- --locked
+
+      - name: Collect installers and checksums
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item desktop/target/release/bundle/nsis/*.exe, desktop/target/release/bundle/msi/*.msi out
+          Get-ChildItem out -File |
+            ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } |
+            Set-Content out/SHA256SUMS.txt -Encoding ascii
+          Get-Content out/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installers
+          path: out/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: installers
+          path: out
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release create "$TAG" out/* --repo "$REPO" --verify-tag --title "Sahsah $TAG" --notes "Windows installer for Sahsah. Download the setup .exe (recommended) or the .msi. The installers are not code-signed, so Windows SmartScreen may warn: choose More info, then Run anyway. You still need your own Cloudflare, Alexa and AWS setup, see the README."
